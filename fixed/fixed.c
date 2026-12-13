@@ -1,0 +1,104 @@
+/*
+ * Реализация денежного типа и Q16.16.
+ */
+
+#include "fixed.h"
+
+#include <stdio.h>
+
+/* ---------- Money ---------- */
+
+Money money_from_cents(int64_t cents)
+{
+    Money m;
+    m.raw = cents;
+    return m;
+}
+
+Money money_from_parts(int64_t whole, int64_t frac)
+{
+    Money m;
+    m.raw = whole * 100 + frac;   /* например, 123 и 45 -> 12345 */
+    return m;
+}
+
+Money money_add(Money a, Money b)
+{
+    Money m;
+    m.raw = a.raw + b.raw;
+    return m;
+}
+
+Money money_sub(Money a, Money b)
+{
+    Money m;
+    m.raw = a.raw - b.raw;
+    return m;
+}
+
+Money money_mul_int(Money a, int64_t k)
+{
+    Money m;
+    m.raw = a.raw * k;
+    return m;
+}
+
+void money_print(Money m)
+{
+    int64_t whole = m.raw / 100;
+    int64_t frac = m.raw % 100;
+
+    /* Для отрицательных чисел берём модуль дробной части. */
+    if (frac < 0)
+        frac = -frac;
+
+    printf("%lld.%02lld",
+           (long long)whole,
+           (long long)frac);
+}
+
+/* ---------- Q16.16 ---------- */
+
+/* 2^16 = 65536 */
+Q16 q16_from_double(double x)
+{
+    Q16 q;
+
+    /* +0.5 или -0.5 - простое округление при переходе к целому. */
+    if (x >= 0.0)
+        q.raw = (int32_t)(x * 65536.0 + 0.5);
+    else
+        q.raw = (int32_t)(x * 65536.0 - 0.5);
+
+    return q;
+}
+
+double q16_to_double(Q16 x)
+{
+    return (double)x.raw / 65536.0;
+}
+
+Q16 q16_add(Q16 a, Q16 b)
+{
+    Q16 q;
+    q.raw = a.raw + b.raw;
+    return q;
+}
+
+Q16 q16_mul(Q16 a, Q16 b)
+{
+    Q16 q;
+
+    /*
+     * Умножаем в int64_t, чтобы промежуточный результат не переполнил int32_t.
+     * Затем сдвигаем на 16 бит: масштаб 2^16 * 2^16 = 2^32, а нужен 2^16.
+     */
+    q.raw = (int32_t)(((int64_t)a.raw * b.raw) >> 16);
+    return q;
+}
+
+void q16_print(Q16 x)
+{
+    /* %f печатает как обычное число с плавающей точкой, но хранится целое. */
+    printf("%.5f (raw = %d)", q16_to_double(x), x.raw);
+}

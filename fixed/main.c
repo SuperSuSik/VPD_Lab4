@@ -1,0 +1,75 @@
+/*
+ * Проверка денежного типа и Q16.16.
+ */
+
+#include "fixed.h"
+
+#include <stdio.h>
+
+int main(void)
+{
+    /* ---------- Почему float/double не всегда точны ---------- */
+
+    float f = 0.1f + 0.2f;
+    double d = 0.1 + 0.2;
+
+    printf("float  0.1 + 0.2 = %.9f\n", f);
+    printf("double 0.1 + 0.2 = %.17f\n", d);
+    printf("(0.1 + 0.2 == 0.3) -> %s\n\n",
+           (d == 0.3) ? "true" : "false");
+
+    /* ---------- Money ---------- */
+
+    Money a = money_from_parts(123, 45);   /* 123.45 */
+    Money b = money_from_parts(10, 5);     /* 10.05 */
+    Money c = money_from_cents(-250);      /* -2.50 */
+
+    printf("a = ");
+    money_print(a);
+    printf("\nb = ");
+    money_print(b);
+    printf("\n");
+
+    printf("a + b = ");
+    money_print(money_add(a, b));
+    printf("\n");
+
+    printf("a - b = ");
+    money_print(money_sub(a, b));
+    printf("\n");
+
+    printf("a * 3 = ");
+    money_print(money_mul_int(a, 3));
+    printf("\n");
+
+    printf("c = ");
+    money_print(c);
+    printf("\n\n");
+
+    /* ---------- Q16.16 ---------- */
+
+    Q16 x = q16_from_double(1.5);
+    Q16 y = q16_from_double(2.25);
+
+    printf("x = ");
+    q16_print(x);
+    printf("\ny = ");
+    q16_print(y);
+    printf("\n");
+
+    printf("x + y = ");
+    q16_print(q16_add(x, y));
+    printf("\n");
+
+    printf("x * y = ");
+    q16_print(q16_mul(x, y));
+    printf("\n");
+
+    /* Граница: максимальное значение чуть меньше 32768. */
+    Q16 max_value = q16_from_double(32767.5);
+    printf("max test = ");
+    q16_print(max_value);
+    printf("\n");
+
+    return 0;
+}

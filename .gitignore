@@ -1,0 +1,17 @@
+# Собранные программы
+build/
+
+# Объектные файлы
+*.o
+*.obj
+*.out
+
+# Файлы, которые создают программы при запуске
+numbers.txt
+example.txt
+students.dat
+student_bad.dat
+student_good.dat
+
+# Служебные файлы macOS
+.DS_Store
