@@ -16,26 +16,31 @@
 int process(const char *name)
 {
     int result = 1;          /* по умолчанию считаем, что была ошибка */
-    FILE *file = NULL;
-    int *data = NULL;
+    FILE *file = NULL;       /* пока файл не открыт */
+    int *data = NULL;        /* пока память не выделена */
 
+    /* Пытаемся открыть файл. */
     file = fopen(name, "r");
     if (file == NULL)
-        goto cleanup;
+        goto cleanup;        /* если не получилось - идём к очистке */
 
+    /* Пытаемся выделить память. */
     data = malloc(304 * sizeof *data);
     if (data == NULL)
-        goto cleanup;
+        goto cleanup;        /* если не получилось - идём к очистке */
 
     /* Полезная работа: просто читаем первый символ. */
     int ch = fgetc(file);
     printf("file '%s': first character = '%c'\n", name, ch);
 
-    result = 0;              /* успех */
+    /* Если дошли сюда, ошибок не было. */
+    result = 0;
 
 cleanup:
-    free(data);              /* free(NULL) безопасен */
+    /* Освобождаем память. free(NULL) безопасен. */
+    free(data);
 
+    /* Закрываем файл только если он реально был открыт. */
     if (file != NULL)
         fclose(file);
 
@@ -53,6 +58,7 @@ int main(void)
     fputs("Hello from VPD Lab 04\n", file);
     fclose(file);
 
+    /* Первый вызов успешный, второй - с ошибкой (файла нет). */
     printf("process(\"example.txt\")  = %d\n", process("example.txt"));
     printf("process(\"missing.txt\")  = %d\n", process("missing.txt"));
 

@@ -23,6 +23,8 @@
 #include <type_traits>
 #include <vector>
 
+using namespace std;  // чтобы не писать  перед cout, vector и т.д.
+
 /* Для 64-битных блоков нужен 128-битный промежуточный тип.
    Это расширение GCC/Clang, а не требование стандарта C++. */
 #if defined(__SIZEOF_INT128__)
@@ -32,14 +34,14 @@ using UInt128 = unsigned long long;
 #endif
 
 template <typename Limb>
-using Wide = std::conditional_t<sizeof(Limb) == 8, UInt128, uint64_t>;
+using Wide = conditional_t<sizeof(Limb) == 8, UInt128, uint64_t>;
 
 template <typename Limb>
-std::vector<double> measure(int bits, int runs, int inner_reps)
+vector<double> measure(int bits, int runs, int inner_reps)
 {
     const size_t count = (size_t)bits / (8 * sizeof(Limb));
 
-    std::vector<Limb> a(count), b(count), result(count);
+    vector<Limb> a(count), b(count), result(count);
 
     /* Заполняем данные предсказуемо, чтобы все варианты были равны. */
     for (size_t i = 0; i < count; ++i) {
@@ -48,10 +50,10 @@ std::vector<double> measure(int bits, int runs, int inner_reps)
     }
 
     volatile Limb sink = 0;   /* чтобы компилятор не выбросил вычисления */
-    std::vector<double> times;
+    vector<double> times;
 
     for (int run = 0; run < runs; ++run) {
-        auto start = std::chrono::steady_clock::now();
+        auto start = chrono::steady_clock::now();
 
         for (int rep = 0; rep < inner_reps; ++rep) {
             Wide<Limb> carry = 0;
@@ -68,26 +70,26 @@ std::vector<double> measure(int bits, int runs, int inner_reps)
             sink = (Limb)(sink + result[rep % count] + (Limb)carry);
         }
 
-        auto finish = std::chrono::steady_clock::now();
+        auto finish = chrono::steady_clock::now();
 
         double micro =
-            std::chrono::duration<double, std::micro>(finish - start).count();
+            chrono::duration<double, micro>(finish - start).count();
 
         times.push_back(micro);
     }
 
     /* Используем sink, чтобы он точно не был отброшен. */
     if (sink == 12345)
-        std::cout << "";
+        cout << "";
 
     return times;
 }
 
-void print_stats(const char *name, const std::vector<double>& times,
+void print_stats(const char *name, const vector<double>& times,
                  int inner_reps, size_t limbs)
 {
-    std::vector<double> sorted = times;
-    std::sort(sorted.begin(), sorted.end());
+    vector<double> sorted = times;
+    sort(sorted.begin(), sorted.end());
 
     double min_value = sorted.front();
     double max_value = sorted.back();
@@ -107,20 +109,20 @@ void print_stats(const char *name, const std::vector<double>& times,
     /* Одно сложение в наносекундах (по медиане). */
     double ns_per_add = median * 1000.0 / (double)inner_reps;
 
-    std::cout << std::left << std::setw(10) << name
-              << std::right << std::setw(8) << limbs
-              << std::fixed << std::setprecision(2)
-              << std::setw(12) << min_value
-              << std::setw(12) << max_value
-              << std::setw(12) << mean
-              << std::setw(12) << median
-              << std::setw(14) << ns_per_add << '\n';
+    cout << left << setw(10) << name
+              << right << setw(8) << limbs
+              << fixed << setprecision(2)
+              << setw(12) << min_value
+              << setw(12) << max_value
+              << setw(12) << mean
+              << setw(12) << median
+              << setw(14) << ns_per_add << '\n';
 }
 
 template <typename Limb>
 void run_variant(const char *name, int bits, int runs, int inner_reps)
 {
-    std::vector<double> times = measure<Limb>(bits, runs, inner_reps);
+    vector<double> times = measure<Limb>(bits, runs, inner_reps);
     size_t limbs = (size_t)bits / (8 * sizeof(Limb));
     print_stats(name, times, inner_reps, limbs);
 }
@@ -137,19 +139,19 @@ int main()
     const int runs = 10;
     const int inner_reps = 20000;
 
-    std::cout << "Compiler optimization: " << mode << '\n';
-    std::cout << "Operands: " << bits << " bits, "
+    cout << "Compiler optimization: " << mode << '\n';
+    cout << "Operands: " << bits << " bits, "
               << runs << " runs x " << inner_reps << " additions\n\n";
 
-    std::cout << std::left << std::setw(10) << "Limb"
-              << std::right << std::setw(8) << "limbs"
-              << std::setw(12) << "min,us"
-              << std::setw(12) << "max,us"
-              << std::setw(12) << "mean,us"
-              << std::setw(12) << "median,us"
-              << std::setw(14) << "ns/add" << '\n';
+    cout << left << setw(10) << "Limb"
+              << right << setw(8) << "limbs"
+              << setw(12) << "min,us"
+              << setw(12) << "max,us"
+              << setw(12) << "mean,us"
+              << setw(12) << "median,us"
+              << setw(14) << "ns/add" << '\n';
 
-    std::cout << std::string(80, '-') << '\n';
+    cout << string(80, '-') << '\n';
 
     run_variant<uint16_t>("uint16_t", bits, runs, inner_reps);
     run_variant<uint32_t>("uint32_t", bits, runs, inner_reps);
@@ -157,7 +159,7 @@ int main()
 #if defined(__SIZEOF_INT128__)
     run_variant<uint64_t>("uint64_t", bits, runs, inner_reps);
 #else
-    std::cout << "uint64_t: not supported (no __int128)\n";
+    cout << "uint64_t: not supported (no __int128)\n";
 #endif
 
     return 0;

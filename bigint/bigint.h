@@ -17,9 +17,9 @@
 #include <stdint.h>
 
 typedef struct {
-    uint32_t *limbs;
-    size_t size;
-    size_t capacity;
+    uint32_t *limbs;   // динамический массив 32-битных блоков
+    size_t size;       // сколько блоков реально используется
+    size_t capacity;   // сколько блоков уже выделено в памяти
 } BigUInt;
 
 /* Создать нулевое число. */
@@ -56,12 +56,13 @@ int bu_sub(BigUInt *result, const BigUInt *a, const BigUInt *b);
    result не должен совпадать с a или b. */
 int bu_mul(BigUInt *result, const BigUInt *a, const BigUInt *b);
 
-/* a = a * 2. */
+/* a = a * 2 (сдвиг влево на 1 бит). */
 int bu_shl1(BigUInt *a);
 
 int bu_is_zero(const BigUInt *a);
 
-/* Печать в шестнадцатеричном виде (без префикса 0x). */
+/* Печать в шестнадцатеричном виде (без префикса 0x).
+   Ноль печатается как "0". */
 void bu_print_hex(const BigUInt *a);
 
 #endif

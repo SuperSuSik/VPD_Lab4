@@ -8,6 +8,7 @@
 
 /* ---------- Money ---------- */
 
+/* Создаём деньги из копеек. Например, 250 копеек = 2.50. */
 Money money_from_cents(int64_t cents)
 {
     Money m;
@@ -15,13 +16,17 @@ Money money_from_cents(int64_t cents)
     return m;
 }
 
+/* Создаём деньги из рублей и копеек.
+   whole = рубли, frac = копейки. */
 Money money_from_parts(int64_t whole, int64_t frac)
 {
     Money m;
+    // Переводим рубли в копейки и добавляем дробную часть.
     m.raw = whole * 100 + frac;   /* например, 123 и 45 -> 12345 */
     return m;
 }
 
+/* Сложение: просто складываем копейки. */
 Money money_add(Money a, Money b)
 {
     Money m;
@@ -29,6 +34,7 @@ Money money_add(Money a, Money b)
     return m;
 }
 
+/* Вычитание: просто вычитаем копейки. */
 Money money_sub(Money a, Money b)
 {
     Money m;
@@ -36,6 +42,7 @@ Money money_sub(Money a, Money b)
     return m;
 }
 
+/* Умножение на целое число (например, количество товаров). */
 Money money_mul_int(Money a, int64_t k)
 {
     Money m;

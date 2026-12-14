@@ -6,22 +6,27 @@
  *   - new/delete для одного объекта;
  *   - new[]/delete[] для массива;
  *   - вызов конструктора и деструктора;
- *   - исключение std::bad_alloc;
- *   - форму new (std::nothrow), которая возвращает nullptr.
+ *   - исключение bad_alloc;
+ *   - форму new (nothrow), которая возвращает nullptr.
  */
 
 #include <iostream>
 #include <new>
 
+using namespace std;  // чтобы не писать std:: перед cout, cin, bad_alloc и т.д.
+
+// Простая структура со своим конструктором и деструктором.
+// Конструктор вызывается при создании объекта.
+// Деструктор вызывается при уничтожении объекта.
 struct Student {
     Student()
     {
-        std::cout << "Student constructor\n";
+        cout << "Student constructor\n";
     }
 
     ~Student()
     {
-        std::cout << "Student destructor\n";
+        cout << "Student destructor\n";
     }
 };
 
@@ -29,58 +34,77 @@ int main()
 {
     /* ---------- 5.1. new и delete ---------- */
 
-    int *p = new int(304);          /* память + объект со значением 304 */
-    std::cout << "*p = " << *p << '\n';
+    // new создаёт один объект типа int в динамической памяти.
+    // В скобках (304) задаём начальное значение.
+    int *p = new int(304);
+    cout << "*p = " << *p << '\n';
+
+    // delete освобождает память, выделенную через new.
     delete p;
+
+    // После delete указатель лучше занулить, чтобы случайно не использовать.
     p = nullptr;
 
     /* ---------- 5.2. new[] и delete[] ---------- */
 
-    int *data = new int[5]{};       /* {} зануляет элементы */
+    // new int[5]{} создаёт массив из 5 int.
+    // Пустые фигурные скобки {} заполняют массив нулями.
+    int *data = new int[5]{};
 
+    // Заполняем массив квадратами чисел.
     for (int i = 0; i < 5; ++i)
         data[i] = i * i;
 
-    std::cout << "array:";
+    cout << "array:";
     for (int i = 0; i < 5; ++i)
-        std::cout << ' ' << data[i];
-    std::cout << '\n';
+        cout << ' ' << data[i];
+    cout << '\n';
 
-    delete[] data;                  /* для массива обязательно delete[] */
+    // Для массива нужен delete[], а не delete.
+    delete[] data;
     data = nullptr;
 
     /* ---------- 5.3. Конструктор и деструктор ---------- */
 
-    std::cout << "\nnew Student:\n";
+    cout << "\nnew Student:\n";
+
+    // new для пользовательского типа вызывает конструктор.
     Student *student = new Student;
-    delete student;                 /* здесь вызывается деструктор */
+
+    // delete вызывает деструктор.
+    delete student;
 
     /* ---------- 5.4. Ошибка выделения памяти ---------- */
 
-    std::cout << "\nTrying a huge allocation:\n";
+    cout << "\nTrying a huge allocation:\n";
 
     try {
-        /* Заведомо слишком большой размер.
-           Размер храним в переменной, иначе компилятор может
-           отклонить массив ещё на этапе компиляции. */
+        // Пытаемся выделить очень большой массив.
+        // Размер храним в переменной, иначе компилятор может
+        // отклонить массив ещё на этапе компиляции.
         size_t huge_count = 1000000000000000000ULL;
         int *huge = new int[huge_count];
-        delete[] huge;              /* сюда управление обычно не дойдёт */
+
+        // Сюда обычно не дойдём, потому что new бросит исключение.
+        delete[] huge;
     }
-    catch (const std::bad_alloc& error) {
-        std::cout << "bad_alloc: " << error.what() << '\n';
+    catch (const bad_alloc& error) {
+        // Обычный new при неудаче бросает bad_alloc.
+        cout << "bad_alloc: " << error.what() << '\n';
     }
 
-    std::cout << "\nTrying new (std::nothrow):\n";
+    cout << "\nTrying new (nothrow):\n";
 
+    // Форма new (nothrow) не бросает исключение,
+    // а возвращает nullptr при ошибке.
     size_t huge_count = 1000000000000000000ULL;
-    int *other = new (std::nothrow) int[huge_count];
+    int *other = new (nothrow) int[huge_count];
 
     if (other == nullptr) {
-        std::cerr << "Allocation failed\n";
+        cerr << "Allocation failed\n";
     }
     else {
-        std::cout << "Allocation OK\n";
+        cout << "Allocation OK\n";
         delete[] other;
     }
 

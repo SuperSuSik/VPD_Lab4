@@ -1,5 +1,5 @@
 /*
- * Часть III. RAII: std::vector и std::unique_ptr.
+ * Часть III. RAII: vector и unique_ptr.
  * Пункт 5.6 методички.
  *
  * RAII (Resource Acquisition Is Initialization) -
@@ -12,17 +12,22 @@
 #include <string>
 #include <vector>
 
-struct Student {
-    std::string name;
+using namespace std;  // чтобы не писать std:: перед vector, unique_ptr и т.д.
 
+// Структура для демонстрации автоматического вызова деструктора.
+struct Student {
+    string name;
+
+    // Конструктор вызывается при создании объекта.
     Student()
     {
-        std::cout << "Student constructor\n";
+        cout << "Student constructor\n";
     }
 
+    // Деструктор вызывается автоматически, когда объект уничтожается.
     ~Student()
     {
-        std::cout << "Student destructor\n";
+        cout << "Student destructor\n";
     }
 };
 
@@ -37,31 +42,38 @@ int main()
      * А с vector всё делается автоматически.
      */
 
-    std::vector<int> data;
+    // vector сам хранит динамический массив внутри.
+    vector<int> data;
 
+    // push_back добавляет элемент в конец.
+    // Если места не хватает, vector сам расширяет память.
     for (int i = 0; i < 10; ++i)
-        data.push_back(i * i);   /* vector сам расширяет память */
+        data.push_back(i * i);
 
-    std::cout << "vector:";
+    cout << "vector:";
     for (int value : data)
-        std::cout << ' ' << value;
-    std::cout << "\nsize = " << data.size() << '\n';
+        cout << ' ' << value;
+    cout << "\nsize = " << data.size() << '\n';
 
     /* ---------- unique_ptr ---------- */
 
-    auto value = std::make_unique<int>(304);
-    std::cout << "\nunique_ptr value = " << *value << '\n';
+    // unique_ptr владеет объектом один.
+    // Когда unique_ptr уничтожается, он сам делает delete.
+    auto value = make_unique<int>(304);
+    cout << "\nunique_ptr value = " << *value << '\n';
 
+    // Отдельный блок { ... }, чтобы увидеть момент уничтожения объекта.
     {
-        auto student = std::make_unique<Student>();
+        auto student = make_unique<Student>();
 
+        // Через -> обращаемся к полям объекта.
         student->name = "Ivan";
-        std::cout << "student name = " << student->name << '\n';
+        cout << "student name = " << student->name << '\n';
 
-        /* delete писать не нужно: в конце блока память освободится сама. */
+        // delete писать не нужно: в конце блока память освободится сама.
     }
 
-    std::cout << "end of main\n";
+    cout << "end of main\n";
 
     return 0;
 }

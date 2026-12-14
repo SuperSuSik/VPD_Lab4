@@ -16,13 +16,17 @@
 
 int main(void)
 {
-    /* Начинаем с ёмкости 1. size - сколько элементов уже занято. */
+    /* size - сколько элементов уже записано в массив.
+       capacity - сколько элементов может поместиться сейчас. */
     size_t size = 0;
     size_t capacity = 1;
 
-    /* sizeof *data = sizeof(int). Так можно не повторять тип вручную. */
+    /* malloc выделяет память "в куче" (heap).
+       sizeof *data = размер одного элемента (int).
+       Так можно не повторять тип вручную. */
     int *data = malloc(capacity * sizeof *data);
 
+    /* Всегда проверяем, удалось ли выделить память. */
     if (data == NULL) {
         fprintf(stderr, "Allocation failed\n");
         return 1;
@@ -33,13 +37,15 @@ int main(void)
     for (;;) {
         int x;
 
+        /* scanf возвращает 1, если число успешно прочитано. */
         if (scanf("%d", &x) != 1)
             break;
 
+        /* 0 - условие завершения ввода. */
         if (x == 0)
             break;
 
-        /* Если места нет - расширяем массив в два раза. */
+        /* Если свободного места нет - расширяем массив в два раза. */
         if (size == capacity) {
             size_t new_capacity = capacity * 2;
 
@@ -56,12 +62,14 @@ int main(void)
                 return 1;
             }
 
+            /* Теперь безопасно заменить старый указатель на новый. */
             data = tmp;
             capacity = new_capacity;
 
             printf("  capacity increased to %zu\n", capacity);
         }
 
+        /* Записываем число в массив и увеличиваем количество элементов. */
         data[size] = x;
         ++size;
     }
@@ -72,12 +80,15 @@ int main(void)
 
     printf("\nsize = %zu, capacity = %zu\n", size, capacity);
 
+    /* Освобождаем память, когда она больше не нужна. */
     free(data);
     data = NULL;   /* защитная мера: больше не используем старый адрес */
 
     /* ---------- malloc() vs calloc() ---------- */
 
     size_t n = 5;
+
+    /* calloc выделяет память и заполняет её нулевыми байтами. */
     int *zeros = calloc(n, sizeof *zeros);
 
     if (zeros == NULL) {
