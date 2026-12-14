@@ -1,0 +1,12 @@
+{
+  "code-runner.runInTerminal": true,
+  "code-runner.saveFileBeforeRun": true,
+  "code-runner.fileDirectoryAsCwd": true,
+  "code-runner.executorMap": {
+    "c": "cd $dir && gcc -std=c11 -Wall -Wextra -Wpedantic $(for f in *.c; do if [ \"$f\" = \"$fileName\" ] || ! grep -q \"int main\" \"$f\"; then echo \"$f\"; fi; done) -o /tmp/$fileNameWithoutExt && /tmp/$fileNameWithoutExt",
+    "cpp": "cd $dir && g++ -std=c++17 -Wall -Wextra -Wpedantic $fileName -o /tmp/$fileNameWithoutExt && /tmp/$fileNameWithoutExt"
+  },
+  "C_Cpp.default.cStandard": "c11",
+  "C_Cpp.default.cppStandard": "c++17",
+  "C_Cpp.default.compilerPath": "/usr/bin/clang"
+}

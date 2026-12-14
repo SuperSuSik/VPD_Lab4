@@ -7,40 +7,52 @@
 #include <stdio.h>
 #include <stdlib.h>
 
+/* Инициализация числа.
+ * В начале число пустое: памяти нет, размер 0.
+ * Договоримся считать это нулём. */
 void bu_init(BigUInt *a)
 {
-    a->limbs = NULL;
-    a->size = 0;
-    a->capacity = 0;
+    a->limbs = NULL;    // указатель на массив блоков
+    a->size = 0;        // сколько блоков используется
+    a->capacity = 0;    // сколько блоков выделено
 }
 
+/* Освобождение памяти числа.
+ * После free обнуляем поля, чтобы случайно не использовать старый адрес. */
 void bu_free(BigUInt *a)
 {
-    free(a->limbs);
+    free(a->limbs);    // free(NULL) безопасен
     a->limbs = NULL;
     a->size = 0;
     a->capacity = 0;
 }
 
+/* Гарантируем, что в массиве хватит места для capacity блоков.
+ * Возвращаем 0 при успехе и 1 при ошибке. */
 int bu_reserve(BigUInt *a, size_t capacity)
 {
+    // Если места уже хватает - ничего делать не нужно.
     if (a->capacity >= capacity)
         return 0;
 
     /*
-     * Как и с realloc() для массива: сначала tmp.
-     * При ошибке старый блок остаётся жив.
+     * Как и с realloc() для обычного массива: сначала tmp.
+     * При ошибке старый блок остаётся жив, и мы его не теряем.
      */
     uint32_t *tmp = realloc(a->limbs, capacity * sizeof *tmp);
 
     if (tmp == NULL)
-        return 1;
+        return 1;   // память выделить не удалось
 
+    // Переключаемся на новый блок памяти.
     a->limbs = tmp;
     a->capacity = capacity;
     return 0;
 }
 
+/* Убираем лишние старшие нули.
+ * Например, 0005 должно стать 5.
+ * Ноль представляем как size = 0. */
 void bu_normalize(BigUInt *a)
 {
     while (a->size > 0 && a->limbs[a->size - 1] == 0)
@@ -85,17 +97,25 @@ int bu_is_zero(const BigUInt *a)
     return a->size == 0;
 }
 
+/* Сравнение двух BigUInt.
+ * Возвращает:
+ *   1  если a > b
+ *   0  если a == b
+ *  -1  если a < b */
 int bu_compare(const BigUInt *a, const BigUInt *b)
 {
+    // Если количество блоков разное, больше то число, где блоков больше.
     if (a->size != b->size)
         return (a->size > b->size) ? 1 : -1;
 
-    /* Старшие блоки сравниваем первыми. */
+    /* Старшие блоки сравниваем первыми.
+       i идёт вниз, потому что старший блок находится в конце массива. */
     for (size_t i = a->size; i > 0; --i) {
         if (a->limbs[i - 1] != b->limbs[i - 1])
             return (a->limbs[i - 1] > b->limbs[i - 1]) ? 1 : -1;
     }
 
+    // Все блоки одинаковые.
     return 0;
 }
 
