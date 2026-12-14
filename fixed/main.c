@@ -48,8 +48,8 @@ int main(void)
 
     /* ---------- Q16.16 ---------- */
 
-    Q16 x = q16_from_double(1.5);
-    Q16 y = q16_from_double(2.25);
+    struct Q16 x = q16_from_double(1.5);
+    struct Q16 y = q16_from_double(2.25);
 
     printf("x = ");
     q16_print(x);
@@ -66,7 +66,7 @@ int main(void)
     printf("\n");
 
     /* Граница: максимальное значение чуть меньше 32768. */
-    Q16 max_value = q16_from_double(32767.5);
+    struct Q16 max_value = q16_from_double(32767.5);
     printf("max test = ");
     q16_print(max_value);
     printf("\n");

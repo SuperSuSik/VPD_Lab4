@@ -26,7 +26,7 @@
 /* Для 64-битных блоков нужен 128-битный промежуточный тип.
    Это расширение GCC/Clang, а не требование стандарта C++. */
 #if defined(__SIZEOF_INT128__)
-__extension__ typedef unsigned __int128 UInt128;
+__extension__ using UInt128 = unsigned __int128;
 #else
 using UInt128 = unsigned long long;
 #endif

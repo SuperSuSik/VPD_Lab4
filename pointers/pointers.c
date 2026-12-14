@@ -23,7 +23,10 @@ int main(void)
 
     printf("value  = %d\n", value);
 
-    /* %p печатает адрес. (void *) нужен, чтобы printf не ругался. */
+    /* %p печатает адрес. (void *) нужен, чтобы printf не ругался.
+       &value - адрес переменной value.
+       ptr    - значение указателя (там лежит тот же адрес).
+       *ptr   - значение по адресу (разыменование). */
     printf("&value = %p\n", (void *)&value);
     printf("ptr    = %p\n", (void *)ptr);
     printf("*ptr   = %d\n", *ptr);

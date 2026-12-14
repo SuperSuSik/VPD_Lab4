@@ -8,7 +8,7 @@
 
 int main(void)
 {
-    BigNumber number;
+    struct BigNumber number;
     bn_init(&number);
 
     if (bn_from_string(&number, "12345678901234567890") != 0) {

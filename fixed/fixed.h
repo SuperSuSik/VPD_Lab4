@@ -30,16 +30,19 @@ void  money_print(Money m);
  *
  * int32_t: 16 бит на целую часть и 16 бит на дробную.
  * raw = 65536 означает 1.0, raw = 98304 означает 1.5.
+ *
+ * Здесь typedef не используем специально: в методичке для Q16.16
+ * форма через typedef не задана (в отличие от Money).
  */
 
-typedef struct {
+struct Q16 {
     int32_t raw;
-} Q16;
+};
 
-Q16    q16_from_double(double x);
-double q16_to_double(Q16 x);
-Q16    q16_add(Q16 a, Q16 b);
-Q16    q16_mul(Q16 a, Q16 b);
-void   q16_print(Q16 x);
+struct Q16 q16_from_double(double x);
+double      q16_to_double(struct Q16 x);
+struct Q16  q16_add(struct Q16 a, struct Q16 b);
+struct Q16  q16_mul(struct Q16 a, struct Q16 b);
+void        q16_print(struct Q16 x);
 
 #endif

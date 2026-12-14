@@ -15,19 +15,21 @@ typedef struct Digit {
     struct Digit *next;
 } Digit;
 
-/* Само число: храним начало, конец и количество цифр. */
-typedef struct {
-    Digit *head;
-    Digit *tail;
-    size_t size;
-} BigNumber;
+/* Само число: храним начало, конец и количество цифр.
+ * typedef здесь не обязателен: в методичке для этой структуры он не задан.
+ * Поэтому используем обычное имя struct BigNumber. */
+struct BigNumber {
+    Digit *head;    /* указатель на первую цифру */
+    Digit *tail;    /* указатель на последнюю цифру */
+    size_t size;    /* сколько цифр в числе */
+};
 
-void bn_init(BigNumber *n);
-int  bn_from_string(BigNumber *n, const char *s);
-void bn_push_front(BigNumber *n, uint8_t digit);
-void bn_push_back(BigNumber *n, uint8_t digit);
-void bn_print_forward(const BigNumber *n);
-void bn_print_backward(const BigNumber *n);
-void bn_free(BigNumber *n);
+void bn_init(struct BigNumber *n);
+int  bn_from_string(struct BigNumber *n, const char *s);
+void bn_push_front(struct BigNumber *n, uint8_t digit);
+void bn_push_back(struct BigNumber *n, uint8_t digit);
+void bn_print_forward(const struct BigNumber *n);
+void bn_print_backward(const struct BigNumber *n);
+void bn_free(struct BigNumber *n);
 
 #endif

@@ -60,9 +60,9 @@ void money_print(Money m)
 /* ---------- Q16.16 ---------- */
 
 /* 2^16 = 65536 */
-Q16 q16_from_double(double x)
+struct Q16 q16_from_double(double x)
 {
-    Q16 q;
+    struct Q16 q;
 
     /* +0.5 или -0.5 - простое округление при переходе к целому. */
     if (x >= 0.0)
@@ -73,21 +73,21 @@ Q16 q16_from_double(double x)
     return q;
 }
 
-double q16_to_double(Q16 x)
+double q16_to_double(struct Q16 x)
 {
     return (double)x.raw / 65536.0;
 }
 
-Q16 q16_add(Q16 a, Q16 b)
+struct Q16 q16_add(struct Q16 a, struct Q16 b)
 {
-    Q16 q;
+    struct Q16 q;
     q.raw = a.raw + b.raw;
     return q;
 }
 
-Q16 q16_mul(Q16 a, Q16 b)
+struct Q16 q16_mul(struct Q16 a, struct Q16 b)
 {
-    Q16 q;
+    struct Q16 q;
 
     /*
      * Умножаем в int64_t, чтобы промежуточный результат не переполнил int32_t.
@@ -97,7 +97,7 @@ Q16 q16_mul(Q16 a, Q16 b)
     return q;
 }
 
-void q16_print(Q16 x)
+void q16_print(struct Q16 x)
 {
     /* %f печатает как обычное число с плавающей точкой, но хранится целое. */
     printf("%.5f (raw = %d)", q16_to_double(x), x.raw);

@@ -183,6 +183,8 @@ int bu_mul(BigUInt *result, const BigUInt *a, const BigUInt *b)
     for (size_t i = 0; i < n; ++i)
         result->limbs[i] = 0;
 
+    /* Школьное умножение "в столбик":
+       берём блок a[i] и умножаем на все блоки b[j]. */
     for (size_t i = 0; i < a->size; ++i) {
         uint64_t carry = 0;
 
@@ -190,15 +192,19 @@ int bu_mul(BigUInt *result, const BigUInt *a, const BigUInt *b)
             /*
              * Комментарий из методички: произведение двух uint32_t
              * и перенос удобно считать в uint64_t.
+             * cur = старое значение + произведение + перенос.
              */
             uint64_t cur = (uint64_t)result->limbs[i + j]
                          + (uint64_t)a->limbs[i] * b->limbs[j]
                          + carry;
 
+            /* Младшие 32 бита оставляем в текущем блоке. */
             result->limbs[i + j] = (uint32_t)(cur & 0xFFFFFFFFULL);
+            /* Старшие 32 бита переносим дальше. */
             carry = cur >> 32;
         }
 
+        /* Если после последнего j остался перенос - записываем его. */
         result->limbs[i + b->size] = (uint32_t)carry;
     }
 

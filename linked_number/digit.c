@@ -7,14 +7,14 @@
 #include <stdio.h>
 #include <stdlib.h>
 
-void bn_init(BigNumber *n)
+void bn_init(struct BigNumber *n)
 {
     n->head = NULL;
     n->tail = NULL;
     n->size = 0;
 }
 
-void bn_push_front(BigNumber *n, uint8_t digit)
+void bn_push_front(struct BigNumber *n, uint8_t digit)
 {
     Digit *node = malloc(sizeof *node);
     if (node == NULL)
@@ -33,7 +33,7 @@ void bn_push_front(BigNumber *n, uint8_t digit)
     ++n->size;
 }
 
-void bn_push_back(BigNumber *n, uint8_t digit)
+void bn_push_back(struct BigNumber *n, uint8_t digit)
 {
     Digit *node = malloc(sizeof *node);
     if (node == NULL)
@@ -53,31 +53,31 @@ void bn_push_back(BigNumber *n, uint8_t digit)
 }
 
 /* Создаём число из строки, например "12345". */
-int bn_from_string(BigNumber *n, const char *s)
+int bn_from_string(struct BigNumber *n, const char *str)
 {
-    for (size_t i = 0; s[i] != '\0'; ++i) {
-        if (s[i] < '0' || s[i] > '9')
+    for (size_t i = 0; str[i] != '\0'; ++i) {
+        if (str[i] < '0' || str[i] > '9')
             return 1;   /* не цифра */
 
-        bn_push_back(n, (uint8_t)(s[i] - '0'));
+        bn_push_back(n, (uint8_t)(str[i] - '0'));
     }
 
     return 0;
 }
 
-void bn_print_forward(const BigNumber *n)
+void bn_print_forward(const struct BigNumber *n)
 {
     for (const Digit *p = n->head; p != NULL; p = p->next)
         printf("%u", (unsigned)p->value);
 }
 
-void bn_print_backward(const BigNumber *n)
+void bn_print_backward(const struct BigNumber *n)
 {
     for (const Digit *p = n->tail; p != NULL; p = p->prev)
         printf("%u", (unsigned)p->value);
 }
 
-void bn_free(BigNumber *n)
+void bn_free(struct BigNumber *n)
 {
     Digit *p = n->head;
 
